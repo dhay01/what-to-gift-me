@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "whattogiftme",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // pages like /u/someone, /login fall back to index.html; the API and uploads go through the Worker
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/uploads/*"]
+  },
+  // No ids needed: `wrangler deploy` creates these for you on first deploy
+  "d1_databases": [{ "binding": "DB", "database_name": "whattogiftme" }],
+  "r2_buckets": [{ "binding": "UPLOADS", "bucket_name": "whattogiftme-uploads" }]
+}

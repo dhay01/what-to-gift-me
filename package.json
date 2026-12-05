@@ -1,0 +1,13 @@
+{
+  "name": "whattogiftme",
+  "version": "1.0.0",
+  "private": true,
+  "description": "a cute little wishlist site",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.50.0"
+  }
+}
