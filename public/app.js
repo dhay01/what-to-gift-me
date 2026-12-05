@@ -11,6 +11,20 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app');
 
+/* ---------- themes ---------- */
+const LEGACY_INK = '#8f1f64';
+function applyTheme(p) {
+  const r = document.documentElement.style, t = THEMES[p && p.colorTheme] || THEMES.lucky, f = FONT_SETS[p && p.fontTheme] || FONT_SETS.poster;
+  const v = { paper: t.paper, card: t.card, ink: t.ink, 'ink-soft': t.soft, pink: t.pink, butter: t.butter, sage: t.sage, text: t.text, 'on-ink': t.onInk, 'on-acc': t.onAcc, 'sage-deep': t.soft,
+    'f-serif': f.display + ', serif', 'f-script': f.script + ', cursive', 'f-mono': f.mono + ', monospace', 'f-body': f.body + ', system-ui, sans-serif', ds: f.ds, ss: f.ss, dw: f.dw, bsz: f.bsz };
+  for (const k in v) r.setProperty('--' + k, v[k]);
+  r.colorScheme = t.dark ? 'dark' : 'light';
+}
+function nameStyle(p) {
+  const n = NAME_FONTS[p.nameFont]; const color = p.nameColor && p.nameColor.toLowerCase() !== LEGACY_INK ? p.nameColor : 'var(--ink)';
+  return `color:${esc(color)};` + (n && n.f ? `font-family:${n.f},serif;font-weight:${n.w || 400};--nds:${n.k}` : '');
+}
+
 let me = null;          // logged-in user (full data) or null
 let viewing = null;     // user being viewed
 let editing = false;
@@ -63,7 +77,7 @@ window.addEventListener('popstate', route);
 async function route() {
   const p = location.pathname;
   editing = false; selected = null; window.scrollTo(0, 0);
-  document.title = 'what to gift me ♡';
+  document.title = 'what to gift me ♡'; applyTheme(null);
   if (p === '/login' || p === '/signup') return renderAuth(p === '/signup');
   if (p === '/me') return me ? go('/u/' + me.username, true) : go('/login', true);
   const m = p.match(/^\/u\/([^/]+)\/?$/);
@@ -165,7 +179,8 @@ function stickerHTML(s) {
 function drawProfile() {
   const u = viewing, p = u.profile, own = !!me && me.username === u.username;
   document.title = `${p.displayName}’s wishlist ♡`;
-  const ban = p.banner.type === 'image' ? `background-image:url(${esc(p.banner.value)})` : `background-color:${esc(p.banner.value)}`;
+  applyTheme(p);
+  const ban = p.banner.type === 'image' ? `background-image:url(${esc(p.banner.value)})` : `background-color:${p.banner.value === 'theme' ? 'var(--sage)' : esc(p.banner.value)}`;
   const occ = [...u.occasions].sort((a, b) => (a.date && b.date) ? a.date.localeCompare(b.date) : a.date ? -1 : b.date ? 1 : 0);
   app.innerHTML = `${topbar()}<div class="page ${editing ? 'editing' : ''}">
     <section class="cover" id="cover">
@@ -173,7 +188,7 @@ function drawProfile() {
       <div class="headrow">
         <div class="pfp"><div class="tape"></div><div class="pic" style="${p.pfp ? `background-image:url(${esc(p.pfp)})` : `background-image:url(${sUrl('apple')});background-size:contain;background-repeat:no-repeat`}"></div></div>
         <div class="who">
-          <div class="name f-${p.nameFont}" style="color:${esc(p.nameColor)}">${esc(p.displayName)}</div>
+          <div class="name" style="${nameStyle(p)}">${esc(p.displayName)}</div>
           <div class="handle">@${esc(u.username)}</div>
           ${p.bio ? `<div class="bio">${esc(p.bio)}</div>` : ''}
         </div>
@@ -188,7 +203,7 @@ function drawProfile() {
     <div class="cols">
       <section>
         <div class="sec-h"><h2>wishlist</h2><span class="count">${u.items.length} ${u.items.length === 1 ? 'wish' : 'wishes'}</span>${editing ? '<button class="btn small" id="addItem">+ add a wish</button>' : ''}</div>
-        ${u.items.length ? `<div class="grid">${u.items.map((it) => cardHTML(it, p.currency)).join('')}</div>`
+        ${u.items.length ? `<div class="grid">${u.items.map((it, i) => wishHTML(it, p.currency, i)).join('')}</div>`
       : `<div class="empty"><img src="${sUrl('flower-book')}" alt="">${own ? 'nothing here yet — add your first wish!' : 'no wishes yet…'}</div>`}
       </section>
       <aside>
@@ -206,13 +221,29 @@ function drawProfile() {
   bindTop(); bindProfile(own); if (editing) drawEditbar();
 }
 
-function cardHTML(it, cur) {
-  const pt = priceText(it, cur);
-  return `<article class="card" data-id="${esc(it.id)}"><div class="want w${it.want}">${WANT[it.want]}</div>
-    <div class="ph" ${it.image ? `style="background-image:url(${esc(it.image)})"` : ''}>${it.image ? '' : `<img class="ph-fallback" src="${sUrl('sparkle')}" alt="">`}</div>
-    <h3>${esc(it.name)}</h3>${pt ? `<div class="price">${esc(pt)}</div>` : ''}${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}
-    ${it.links.length ? `<div class="links">${it.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer nofollow">↗ ${esc(l.label || host(l.url))}</a>`).join('')}</div>` : ''}
-    ${editing ? `<div class="tools"><button class="btn small" data-edit="${esc(it.id)}">edit</button><button class="btn small danger" data-del="${esc(it.id)}">delete</button></div>` : ''}</article>`;
+const WISH_WORDS = { 1: 'would be nice', 2: 'i want it', 3: 'dream gift' };
+function wishHTML(it, cur, i) {
+  const pt = priceText(it, cur), no = String(i + 1).padStart(2, '0');
+  return `<article class="wish" data-id="${esc(it.id)}">
+    <div class="flap" role="button" tabindex="0" aria-expanded="false" aria-label="open wish: ${esc(it.name)}">
+      <div class="wtab">wish ${no}</div><div class="want w${it.want}">${WANT[it.want]}</div>
+      <h3>${esc(it.name)}</h3>${pt ? `<div class="price">${esc(pt)}</div>` : ''}
+      ${editing ? `<div class="tools"><button class="btn small" data-edit="${esc(it.id)}">edit</button><button class="btn small danger" data-del="${esc(it.id)}">delete</button></div>` : ''}
+      <div class="peek">tap to open</div>
+      <div class="rings"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="sheetwrap"><div class="sheet"><div class="sheet-in">
+      <div class="vtxt">${esc(WISH_WORDS[it.want])} · wish ${no}</div>
+      <div class="body">
+        <figure class="print"><div class="tape ${i % 2 ? 'pinkt' : ''}"></div><div class="ph" ${it.image ? `style="background-image:url(${esc(it.image)})"` : ''}>${it.image ? '' : `<img src="${sUrl('sparkle')}" alt="">`}</div></figure>
+        <div class="det">
+          ${pt ? `<p class="lab">price range</p><div class="pr">${esc(pt)}</div>` : ''}
+          ${it.note ? `<p class="lab">a note</p><div class="note">${esc(it.note)}</div>` : ''}
+          ${it.links.length ? `<p class="lab">where to find it</p>${it.links.map((l) => `<a class="lnk" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer nofollow"><span>${esc(l.label || host(l.url))}</span><small>${esc(host(l.url))} ↗</small></a>`).join('')}` : ''}
+          ${!pt && !it.note && !it.links.length ? '<div class="note">just the thing itself ♡</div>' : ''}
+        </div>
+      </div>
+    </div></div></div></article>`;
 }
 
 function bindProfile(own) {
@@ -220,6 +251,13 @@ function bindProfile(own) {
     const link = `${location.origin}/u/${viewing.username}`;
     try { await navigator.clipboard.writeText(link); toast('link copied — go share it ♡'); } catch (e) { prompt('copy your link:', link); }
   };
+  $$('.flap').forEach((f) => {
+    const toggle = (e) => {
+      if (e.target.closest('.tools')) return;
+      const w = f.closest('.wish'); const on = w.classList.toggle('open'); f.setAttribute('aria-expanded', on);
+    };
+    f.onclick = toggle; f.onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === f) { e.preventDefault(); toggle(e); } };
+  });
   if (!own) return;
   $('#toggleEdit').onclick = () => { editing = !editing; selected = null; drawProfile(); };
   if (!editing) return;
@@ -282,12 +320,12 @@ async function editAction(a) {
 }
 
 /* ---------- modals ---------- */
-function modal(html, onMount) {
+function modal(html, onMount, onDismiss) {
   const bg = document.createElement('div'); bg.className = 'modal-bg';
   bg.innerHTML = `<div class="modal" role="dialog">${html}<button class="close" aria-label="close">✕</button></div>`;
-  const close = () => bg.remove();
-  bg.addEventListener('mousedown', (e) => { if (e.target === bg) close(); });
-  $('.close', bg).onclick = close;
+  const close = (cancelled) => { bg.remove(); if (cancelled === true && onDismiss) onDismiss(); };
+  bg.addEventListener('mousedown', (e) => { if (e.target === bg) close(true); });
+  $('.close', bg).onclick = () => close(true);
   document.body.appendChild(bg); onMount && onMount(bg, close);
   const first = $('input[type=text]', bg); first && first.focus();
 }
@@ -310,35 +348,41 @@ function stickerModal() {
 
 function profileModal() {
   const P = JSON.parse(JSON.stringify(me.profile));
+  const L = (t) => `<span style="display:block;font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);margin-bottom:4px">${t}</span>`;
+  const cur = (c) => (c && c.toLowerCase() !== LEGACY_INK ? c : '');
   modal(`<h2>customize ♡</h2>
+    <div class="field">${L('colour theme')}<div class="themes" id="th">${Object.entries(THEMES).map(([id, t]) => `<button type="button" data-t="${id}" class="${(P.colorTheme || 'lucky') === id ? 'on' : ''}" style="background:${t.paper};color:${t.text}">${esc(t.name)}<div class="dots">${[t.paper, t.ink, t.soft, t.pink, t.butter, t.sage].map((c) => `<i style="background:${c}"></i>`).join('')}</div></button>`).join('')}</div></div>
+    <div class="field">${L('font theme')}<div class="fonts" id="fs">${Object.entries(FONT_SETS).map(([id, f]) => `<button type="button" data-f="${id}" class="${(P.fontTheme || 'poster') === id ? 'on' : ''}" style="font-family:${f.display};font-weight:${f.dw}">${esc(f.name)}</button>`).join('')}</div></div>
     <label class="field"><span>display name</span><input type="text" id="pn" maxlength="40" value="${esc(P.displayName)}"></label>
-    <div class="field"><span style="display:block;font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);margin-bottom:4px">name style</span>
-      <div class="row"><div class="fontpick" id="fp">${['serif', 'script', 'mono', 'type'].map((f) => `<button type="button" data-f="${f}" class="f-${f} ${P.nameFont === f ? 'on' : ''}">${FONT_LABELS[f]}</button>`).join('')}</div>
-      <div class="swatches" id="nc">${NAME_COLORS.map((c) => `<button type="button" class="sw ${P.nameColor === c ? 'on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}<input type="color" id="ncc" value="${P.nameColor}" title="any colour"></div></div></div>
+    <div class="field">${L('name font')}<div class="fonts" id="nf">${Object.entries(NAME_FONTS).map(([id, f]) => `<button type="button" data-n="${id}" class="${(P.nameFont || 'auto') === id ? 'on' : ''}" style="${f.f ? `font-family:${f.f};font-weight:${f.w || 400}` : 'font-size:.8rem;font-family:var(--f-mono)'}">${esc(f.label)}</button>`).join('')}</div></div>
+    <div class="field">${L('name colour')}<div class="swatches" id="nc"><button type="button" class="btn small" data-c="">match theme</button>${NAME_COLORS.map((c) => `<button type="button" class="sw ${cur(P.nameColor) === c ? 'on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}<input type="color" id="ncc" value="${cur(P.nameColor) || '#8f1f64'}" title="any colour"></div></div>
     <label class="field"><span>little bio <small>(optional)</small></span><input type="text" id="pb" maxlength="160" value="${esc(P.bio)}" placeholder="aries · loves flowers · wants everything pink"></label>
-    <div class="field"><span style="display:block;font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);margin-bottom:4px">profile picture</span>
+    <div class="field">${L('profile picture')}
       <div class="upl"><div class="prev" id="pp" style="${P.pfp ? `background-image:url(${esc(P.pfp)})` : ''}">${P.pfp ? '' : 'none'}</div>
       <button type="button" class="btn small" id="pu">upload photo</button><button type="button" class="btn small ghost" id="pr">remove</button></div></div>
-    <div class="field"><span style="display:block;font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);margin-bottom:4px">banner</span>
-      <div class="swatches" id="bc">${BANNER_COLORS.map((c) => `<button type="button" class="sw ${P.banner.type === 'color' && P.banner.value === c ? 'on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}
-      <input type="color" id="bcc" value="${P.banner.type === 'color' ? P.banner.value : '#cdd8b4'}" title="any colour"><button type="button" class="btn small" id="bu">upload image</button></div></div>
+    <div class="field">${L('banner')}
+      <div class="swatches" id="bc"><button type="button" class="btn small ${P.banner.type === 'color' && P.banner.value === 'theme' ? 'solid' : ''}" data-c="theme">theme colour</button>${BANNER_COLORS.map((c) => `<button type="button" class="sw ${P.banner.type === 'color' && P.banner.value === c ? 'on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}
+      <input type="color" id="bcc" value="${P.banner.type === 'color' && P.banner.value[0] === '#' ? P.banner.value : '#cdd8b4'}" title="any colour"><button type="button" class="btn small" id="bu">upload image</button></div></div>
     <label class="field"><span>currency symbol</span><input type="text" id="pc" maxlength="3" value="${esc(P.currency)}" style="width:90px"></label>
     <div class="foot"><button class="btn ghost" id="mc">cancel</button><button class="btn solid" id="ms">save</button></div>`, (bg, close) => {
-    const on = (sel, attr, val) => $$(sel, bg).forEach((x) => x.classList.toggle('on', x.dataset[attr] === val));
-    $$('#fp button', bg).forEach((b) => b.onclick = () => { P.nameFont = b.dataset.f; on('#fp button', 'f', P.nameFont); });
-    $$('#nc .sw', bg).forEach((b) => b.onclick = () => { P.nameColor = b.dataset.c; $('#ncc', bg).value = P.nameColor; on('#nc .sw', 'c', P.nameColor); });
-    $('#ncc', bg).oninput = (e) => { P.nameColor = e.target.value; on('#nc .sw', 'c', ''); };
-    $$('#bc .sw', bg).forEach((b) => b.onclick = () => { P.banner = { type: 'color', value: b.dataset.c }; $('#bcc', bg).value = b.dataset.c; on('#bc .sw', 'c', b.dataset.c); });
-    $('#bcc', bg).oninput = (e) => { P.banner = { type: 'color', value: e.target.value }; on('#bc .sw', 'c', ''); };
-    $('#bu', bg).onclick = async () => { const u = await pickImage(1600); if (u) { P.banner = { type: 'image', value: u }; on('#bc .sw', 'c', ''); toast('banner picked — hit save'); } };
+    const mark = (sel, attr, val) => $$(sel, bg).forEach((x) => x.classList.toggle('on', x.dataset[attr] === val));
+    const live = () => { applyTheme(P); const n = $('.who .name'); if (n) { n.setAttribute('style', nameStyle(P)); } };
+    $$('#th button', bg).forEach((b) => b.onclick = () => { P.colorTheme = b.dataset.t; mark('#th button', 't', P.colorTheme); live(); });
+    $$('#fs button', bg).forEach((b) => b.onclick = () => { P.fontTheme = b.dataset.f; mark('#fs button', 'f', P.fontTheme); live(); });
+    $$('#nf button', bg).forEach((b) => b.onclick = () => { P.nameFont = b.dataset.n; mark('#nf button', 'n', P.nameFont); live(); });
+    $$('#nc [data-c]', bg).forEach((b) => b.onclick = () => { P.nameColor = b.dataset.c; if (b.dataset.c) $('#ncc', bg).value = b.dataset.c; mark('#nc .sw', 'c', P.nameColor); live(); });
+    $('#ncc', bg).oninput = (e) => { P.nameColor = e.target.value; mark('#nc .sw', 'c', ''); live(); };
+    $$('#bc [data-c]', bg).forEach((b) => b.onclick = () => { P.banner = { type: 'color', value: b.dataset.c }; mark('#bc .sw', 'c', b.dataset.c); $$('#bc .btn[data-c]', bg).forEach((x) => x.classList.toggle('solid', b.dataset.c === 'theme')); const bn = $('.banner'); if (bn) { bn.style.backgroundImage = ''; bn.style.backgroundColor = b.dataset.c === 'theme' ? 'var(--sage)' : b.dataset.c; } });
+    $('#bcc', bg).oninput = (e) => { P.banner = { type: 'color', value: e.target.value }; mark('#bc .sw', 'c', ''); const bn = $('.banner'); if (bn) { bn.style.backgroundImage = ''; bn.style.backgroundColor = e.target.value; } };
+    $('#bu', bg).onclick = async () => { const u = await pickImage(1600); if (u) { P.banner = { type: 'image', value: u }; mark('#bc .sw', 'c', ''); toast('banner picked — hit save'); } };
     $('#pu', bg).onclick = async () => { const u = await pickImage(600); if (u) { P.pfp = u; const pp = $('#pp', bg); pp.style.backgroundImage = `url(${u})`; pp.textContent = ''; } };
     $('#pr', bg).onclick = () => { P.pfp = ''; const pp = $('#pp', bg); pp.style.backgroundImage = ''; pp.textContent = 'none'; };
-    $('#mc', bg).onclick = close;
+    $('#mc', bg).onclick = () => close(true);
     $('#ms', bg).onclick = async () => {
       P.displayName = $('#pn', bg).value.trim() || me.username; P.bio = $('#pb', bg).value; P.currency = $('#pc', bg).value || '$';
       await persist({ profile: P }); close(); drawProfile(); toast('saved ♡');
     };
-  });
+  }, () => { applyTheme(me.profile); drawProfile(); });
 }
 
 function itemModal(item) {

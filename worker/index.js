@@ -43,7 +43,7 @@ const money = (v) => (v === '' || v === null || v === undefined || !Number.isFin
 const okImg = (u) => typeof u === 'string' && /^\/uploads\/[a-f0-9]{24}\.(jpg|png|webp|gif)$/.test(u) ? u : '';
 const okSticker = (u) => typeof u === 'string' && /^\/stickers\/[a-z-]{2,30}\.png$/.test(u) ? u : '';
 const okUrl = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href.slice(0, 600) : ''; } catch (e) { return ''; } };
-const FONTS = ['serif', 'script', 'mono', 'type'];
+const slug = (v, d) => (typeof v === 'string' && /^[a-z0-9-]{2,20}$/.test(v)) ? v : d;
 const hex = (v, d) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v)) ? v : d;
 const rid = () => randHex(6);
 
@@ -53,9 +53,11 @@ function cleanProfile(p, old) {
     displayName: str(p.displayName, 40) || old.displayName,
     bio: str(p.bio, 160),
     pfp: okImg(p.pfp) || okSticker(p.pfp) || '',
-    banner: { type: b.type === 'image' && okImg(b.value) ? 'image' : 'color', value: b.type === 'image' && okImg(b.value) ? b.value : hex(b.value, '#cfd9b8') },
-    nameFont: FONTS.includes(p.nameFont) ? p.nameFont : 'serif',
-    nameColor: hex(p.nameColor, '#8f1f64'),
+    banner: { type: b.type === 'image' && okImg(b.value) ? 'image' : 'color', value: b.type === 'image' && okImg(b.value) ? b.value : (b.value === 'theme' ? 'theme' : hex(b.value, 'theme')) },
+    colorTheme: slug(p.colorTheme, 'lucky'),
+    fontTheme: slug(p.fontTheme, 'poster'),
+    nameFont: slug(p.nameFont, 'auto'),
+    nameColor: p.nameColor === '' ? '' : hex(p.nameColor, ''),
     currency: str(p.currency, 3) || '$',
     stickers: (Array.isArray(p.stickers) ? p.stickers : []).slice(0, 40).map((s) => ({
       id: str(s.id, 12) || rid(), src: okSticker(s.src), x: num(s.x, -10, 110, 50), y: num(s.y, -10, 110, 50),
