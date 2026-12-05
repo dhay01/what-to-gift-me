@@ -15,7 +15,20 @@ const THEMES = {
   plum:      { name: 'Plum Velvet',       dark: 1, paper: '#1c1b19', card: '#272628', ink: '#ae848e', soft: '#827183', pink: '#493246', butter: '#501d23', sage: '#2e172b', text: '#ede3d2', onInk: '#1c1b19', onAcc: '#ede3d2' },
   gothic:    { name: 'Gothic Romance',    dark: 1, paper: '#220c12', card: '#2f141b', ink: '#c1914f', soft: '#a07a43', pink: '#9f0a10', butter: '#7a5a2b', sage: '#430102', text: '#ebe0c2', onInk: '#220c12', onAcc: '#ebe0c2' },
   southern:  { name: 'Southern Goth',     dark: 1, paper: '#23241b', card: '#2e2f25', ink: '#bdb6db', soft: '#c4b4b4', pink: '#6b5a63', butter: '#4c4e40', sage: '#5d5249', text: '#d0d1cc', onInk: '#23241b', onAcc: '#e8e9e4' },
-  stained:   { name: 'Stained Glass',     dark: 1, paper: '#1f2b36', card: '#2b3b4b', ink: '#b9c2a3', soft: '#a1ab88', pink: '#673447', butter: '#3c3846', sage: '#43646d', text: '#e6ebe8', onInk: '#1f2b36', onAcc: '#e6ebe8' }
+  stained:   { name: 'Stained Glass',     dark: 1, paper: '#1f2b36', card: '#2b3b4b', ink: '#b9c2a3', soft: '#a1ab88', pink: '#673447', butter: '#3c3846', sage: '#43646d', text: '#e6ebe8', onInk: '#1f2b36', onAcc: '#e6ebe8' },
+  // ---- blues
+  cornflower:{ name: 'Cornflower Day',    dark: 0, paper: '#e8eff8', card: '#f5f8fc', ink: '#2f4f8f', soft: '#5f7fb5', pink: '#c5d7f2', butter: '#f2e3b8', sage: '#a9c3e8', text: '#1c2a44', onInk: '#f5f8fc', onAcc: '#1c2a44' },
+  denim:     { name: 'Denim & Cream',     dark: 0, paper: '#f1ece0', card: '#faf6ec', ink: '#2c4a7c', soft: '#6a86b3', pink: '#e8b9a0', butter: '#ecd9a0', sage: '#b8cae6', text: '#20283a', onInk: '#faf6ec', onAcc: '#20283a' },
+  midnight:  { name: 'Midnight Blue',     dark: 1, paper: '#0f1b2d', card: '#17283f', ink: '#8fb8e8', soft: '#6f93bf', pink: '#24456f', butter: '#2f5a8c', sage: '#1b3350', text: '#e4edf7', onInk: '#0f1b2d', onAcc: '#e4edf7' },
+  lagoon:    { name: 'Teal Lagoon',       dark: 1, paper: '#0f2a2e', card: '#17393e', ink: '#7fd1c7', soft: '#5aa59d', pink: '#27585e', butter: '#2d6a6a', sage: '#1b4a4f', text: '#e1f2ef', onInk: '#0f2a2e', onAcc: '#e1f2ef' },
+  // ---- black & red, reds
+  noir:      { name: 'Noir & Red',        dark: 1, paper: '#0d0d0e', card: '#181819', ink: '#e0262d', soft: '#b01e24', pink: '#4a1013', butter: '#2c2c2e', sage: '#211012', text: '#f0e9e4', onInk: '#0d0d0e', onAcc: '#f0e9e4' },
+  lipstick:  { name: 'Lipstick & Cream',  dark: 0, paper: '#f3ebdd', card: '#fbf5ea', ink: '#a3141c', soft: '#c4545a', pink: '#f0b9b4', butter: '#ecd9a6', sage: '#d9c9b0', text: '#2a1414', onInk: '#fbf5ea', onAcc: '#2a1414' },
+  navycherry:{ name: 'Navy & Cherry',     dark: 0, paper: '#f2ede4', card: '#fbf8f1', ink: '#1f3a6b', soft: '#b3202e', pink: '#f1b7b4', butter: '#e9dcb0', sage: '#b7c6e0', text: '#1b2438', onInk: '#fbf8f1', onAcc: '#1b2438' },
+  // ---- browns
+  mocha:     { name: 'Mocha',             dark: 0, paper: '#efe4d6', card: '#f8f0e5', ink: '#5a3a29', soft: '#8a6a55', pink: '#e3bfa8', butter: '#e8d3a2', sage: '#c9b394', text: '#2e1d14', onInk: '#f8f0e5', onAcc: '#2e1d14' },
+  chocolate: { name: 'Dark Chocolate',    dark: 1, paper: '#1e130e', card: '#2b1c14', ink: '#d9a679', soft: '#b08060', pink: '#5a3322', butter: '#6b4a2a', sage: '#402619', text: '#f0e3d6', onInk: '#1e130e', onAcc: '#f0e3d6' },
+  rust:      { name: 'Rust & Sage',       dark: 0, paper: '#efe6d8', card: '#f8f1e6', ink: '#8a3d1f', soft: '#a8643f', pink: '#e8bfa4', butter: '#e6d49a', sage: '#b4bd96', text: '#2d1d14', onInk: '#f8f1e6', onAcc: '#2d1d14' }
 };
 
 /* Font themes. ds/ss = size tweaks for display/script faces, dw = display weight, bsz = body size */

@@ -203,12 +203,12 @@ function drawProfile() {
 
     <div class="cols">
       <section>
-        <div class="sec-h"><h2>wishlist</h2><span class="count">${u.items.length} ${u.items.length === 1 ? 'wish' : 'wishes'}</span>${editing ? '<button class="btn small" id="addItem">+ add a wish</button>' : ''}</div>
+        <div class="sec-h"><h2>wishlist</h2><span class="count">${u.items.length} ${u.items.length === 1 ? 'wish' : 'wishes'}</span>${own ? '<button class="btn small plus" id="addItem">＋ add a wish</button>' : ''}</div>
         ${u.items.length ? `<div class="grid">${u.items.map((it, i) => wishHTML(it, p.currency, i)).join('')}</div>`
       : `<div class="empty"><img src="${sUrl('flower-book')}" alt="">${own ? 'nothing here yet — add your first wish!' : 'no wishes yet…'}</div>`}
       </section>
       <aside>
-        <div class="sec-h"><h2>occasions</h2>${editing ? '<button class="btn small" id="addOcc">+ add</button>' : ''}</div>
+        <div class="sec-h"><h2>occasions</h2>${own ? '<button class="btn small plus" id="addOcc">＋ add occasion</button>' : ''}</div>
         ${occ.length ? `<div class="occ">${occ.map((o) => `<div class="stamp-wrap"><div class="stamp">
             ${editing ? `<button class="x" data-delocc="${esc(o.id)}" title="remove">✕</button>` : ''}
             <div class="d">${o.date ? esc(niceDate(o.date)) : 'sometime this year'}</div><h3>${esc(o.title)}</h3>
@@ -260,10 +260,10 @@ function bindProfile(own) {
     f.onclick = toggle; f.onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === f) { e.preventDefault(); toggle(e); } };
   });
   if (!own) return;
-  $('#toggleEdit').onclick = () => { editing = !editing; selected = null; drawProfile(); };
-  if (!editing) return;
   $('#addItem').onclick = () => itemModal();
   $('#addOcc').onclick = occModal;
+  $('#toggleEdit').onclick = () => { editing = !editing; selected = null; drawProfile(); };
+  if (!editing) return;
   $$('[data-edit]').forEach((b) => b.onclick = () => itemModal(me.items.find((i) => i.id === b.dataset.edit)));
   $$('[data-del]').forEach((b) => b.onclick = async () => { if (confirm('delete this wish?')) { await persist({ items: me.items.filter((i) => i.id !== b.dataset.del) }); drawProfile(); } });
   $$('[data-delocc]').forEach((b) => b.onclick = async () => { await persist({ occasions: me.occasions.filter((o) => o.id !== b.dataset.delocc) }); drawProfile(); });
@@ -429,22 +429,17 @@ function itemModal(item) {
 }
 
 function occModal() {
-  const list = JSON.parse(JSON.stringify(me.occasions));
-  list.push({ id: rid(), title: '', date: '' });
-  modal(`<h2>occasions</h2><p style="margin-top:-8px">birthday, wedding, graduation… the date is optional.</p>
-    <div id="ol"></div><div class="err" id="oerr"></div>
-    <div class="foot"><button class="btn ghost" id="mc">cancel</button><button class="btn solid" id="ms">save</button></div>`, (bg, close) => {
-    const draw = () => {
-      $('#ol', bg).innerHTML = list.map((o, i) => `<div class="occ-edit"><input type="text" data-i="${i}" data-k="title" maxlength="50" placeholder="e.g. my birthday" value="${esc(o.title)}"><input type="date" data-i="${i}" data-k="date" value="${esc(o.date)}"><button type="button" class="btn small ghost" data-rm="${i}">✕</button></div>`).join('')
-        + '<button type="button" class="btn small" id="oa">+ another</button>';
-      $$('#ol input', bg).forEach((x) => x.oninput = () => { list[x.dataset.i][x.dataset.k] = x.value; });
-      $$('#ol [data-rm]', bg).forEach((b) => b.onclick = () => { list.splice(b.dataset.rm, 1); draw(); });
-      $('#oa', bg).onclick = () => { list.push({ id: rid(), title: '', date: '' }); draw(); };
+  modal(`<h2>add an occasion</h2><p style="margin-top:-8px">birthday, wedding, graduation… the date is optional.</p>
+    <label class="field"><span>what's the occasion?</span><input type="text" id="ot" maxlength="50" placeholder="e.g. my birthday"></label>
+    <label class="field"><span>date <small>(optional)</small></span><input type="date" id="od"></label>
+    <div class="err" id="oerr"></div>
+    <div class="foot"><button class="btn ghost" id="mc">cancel</button><button class="btn solid" id="ms">add it</button></div>`, (bg, close) => {
+    $('#mc', bg).onclick = () => close(true);
+    const save = async () => {
+      const title = $('#ot', bg).value.trim(); if (!title) { $('#oerr', bg).textContent = 'what are we celebrating? ♡'; return; }
+      await persist({ occasions: [...me.occasions, { id: rid(), title, date: $('#od', bg).value }] }); close(); drawProfile(); toast('occasion added ♡');
     };
-    draw(); $('#mc', bg).onclick = close;
-    $('#ms', bg).onclick = async () => {
-      await persist({ occasions: list.filter((o) => o.title.trim()) }); close(); drawProfile(); toast('saved ♡');
-    };
+    $('#ms', bg).onclick = save; $('#ot', bg).onkeydown = (e) => { if (e.key === 'Enter') save(); };
   });
 }
 
