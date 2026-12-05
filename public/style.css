@@ -104,20 +104,21 @@ input[type=color] { width: 44px; height: 36px; padding: 0; border: var(--line); 
 
 /* ---------- profile ---------- */
 .page { width: min(1080px, 94vw); margin: 0 auto; padding-bottom: 120px; position: relative; }
-.cover { position: relative; margin-top: 8px; }
-.banner { position: relative; aspect-ratio: 3.4 / 1; border: var(--line); background-size: cover; background-position: center; box-shadow: 5px 5px 0 var(--ink); }
+.cover { position: relative; margin-top: 8px; --ba: 3.4; }
+.banner { position: relative; aspect-ratio: var(--ba) / 1; border: var(--line); background-size: cover; background-position: center; box-shadow: 5px 5px 0 var(--ink); }
 .headrow { display: flex; gap: 22px; align-items: flex-end; padding: 0 clamp(8px, 3vw, 30px); margin-top: -56px; position: relative; flex-wrap: wrap; }
 .pfp { width: clamp(96px, 16vw, 150px); aspect-ratio: 1; background: var(--card); border: var(--line); padding: 6px 6px 22px; box-shadow: 4px 4px 0 var(--ink); transform: rotate(-3deg); flex: none; position: relative; }
 .pfp > .pic { width: 100%; height: 100%; background-size: cover; background-position: center; background-color: var(--paper-2); }
 .pfp .tape { top: -12px; }
 .who { padding-bottom: 10px; min-width: 0; flex: 1 1 280px; }
-.who .name { font-family: var(--f-serif); font-weight: var(--dw); -webkit-text-stroke: 7px var(--paper); paint-order: stroke fill; stroke-linejoin: round; text-shadow: 3px 3px 0 color-mix(in srgb, var(--ink) 40%, transparent); position: relative; z-index: 2; font-size: calc(clamp(2.4rem, 7vw, 4.4rem) * var(--nds, var(--ds))); line-height: .95; overflow-wrap: anywhere; }
+.who .name { font-family: var(--f-serif); font-weight: var(--dw); -webkit-text-stroke: .12em var(--paper); paint-order: stroke fill; stroke-linejoin: round; text-shadow: 3px 3px 0 color-mix(in srgb, var(--ink) 40%, transparent); position: relative; z-index: 2; font-size: calc(clamp(2.4rem, 7vw, 4.4rem) * var(--nds, var(--ds))); line-height: .95; overflow-wrap: anywhere; }
 .f-serif { font-family: var(--f-serif); } .f-script { font-family: var(--f-script); font-weight: 700; } .f-mono { font-family: var(--f-mono); font-weight: 500; letter-spacing: -.03em; } .f-type { font-family: var(--f-type); }
 .who .handle { font-family: var(--f-mono); font-size: .8rem; color: var(--ink-soft); margin-top: 6px; }
 .who .bio { font-family: var(--f-script); font-size: calc(1.55rem * var(--ss)); line-height: 1.05; margin-top: 8px; color: var(--text); max-width: 32em; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; padding-bottom: 12px; }
 
-.stickers { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
+/* the sticker board is the banner plus a band below it, with a fixed shape, so stickers land in the same spot on every screen size */
+.stickers { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: calc(var(--ba) / 1.5); pointer-events: none; z-index: 8; }
 .sticker { position: absolute; transform-origin: center; user-select: none; -webkit-user-drag: none; filter: drop-shadow(2px 3px 0 rgba(47,38,35,.28)); pointer-events: none; }
 .editing .sticker { pointer-events: auto; cursor: grab; touch-action: none; }
 .editing .sticker.sel { outline: 2px dashed var(--ink); outline-offset: 4px; cursor: grabbing; }
@@ -247,10 +248,20 @@ input[type=color] { width: 44px; height: 36px; padding: 0; border: var(--line); 
 .foot-note { text-align: center; font-family: var(--f-mono); font-size: .72rem; color: var(--ink-soft); padding: 40px 0 0; }
 
 @media (max-width: 820px) {
-  .cols { grid-template-columns: 1fr; }
+  .cols { grid-template-columns: 1fr; margin-top: 28px; gap: 28px; }
   .steps { grid-template-columns: 1fr; }
-  .banner { aspect-ratio: 2.2 / 1; }
-  .headrow { margin-top: -40px; gap: 14px; }
+  .cover { --ba: 2.3; }
+  .headrow { margin-top: -34px; gap: 12px; padding: 0 6px; align-items: flex-end; }
+  .pfp { width: 96px; padding: 5px 5px 18px; }
+  .who { flex: 1 1 140px; padding-bottom: 4px; }
+  .who .bio { font-size: calc(1.3rem * var(--ss)); }
+  .actions { flex: 1 1 100%; padding-bottom: 0; }
+  .grid { grid-template-columns: 1fr; }
+  .bar { padding: 10px 14px; }
+  .logo { font-size: calc(1.35rem * var(--ds)); } .logo img { width: 24px; height: 24px; }
+  #music { right: 10px; bottom: 10px; } .mbtn { width: 46px; height: 46px; } .mbtn svg { width: 20px; height: 20px; } .disc { width: 20px; height: 20px; inset: -7px auto auto -7px; }
+  .editbar { left: 10px; right: 66px; transform: none; max-width: none; bottom: 10px; justify-content: flex-start; }
+  .page { padding-bottom: 140px; }
   .linkrow { grid-template-columns: 1fr auto; } .linkrow input:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
   .occ-edit { grid-template-columns: 1fr auto; } .occ-edit input[type=date] { grid-column: 1 / -1; grid-row: 2; }
   .landing .deco.hide-sm { display: none; }

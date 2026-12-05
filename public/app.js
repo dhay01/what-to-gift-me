@@ -241,7 +241,6 @@ function wishHTML(it, cur, i) {
           ${pt ? `<p class="lab">price range</p><div class="pr">${esc(pt)}</div>` : ''}
           ${it.note ? `<p class="lab">a note</p><div class="note">${esc(it.note)}</div>` : ''}
           ${it.links.length ? `<p class="lab">where to find it</p>${it.links.map((l) => `<a class="lnk" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer nofollow"><span>${esc(l.label || host(l.url))}</span><small>${esc(host(l.url))} ↗</small></a>`).join('')}` : ''}
-          ${!pt && !it.note && !it.links.length ? '<div class="note">just the thing itself ♡</div>' : ''}
         </div>
       </div>
     </div></div></div></article>`;
@@ -279,7 +278,7 @@ function bindStickers() {
     e.preventDefault(); const s = st(el.dataset.id); selected = s.id;
     $$('.sticker', layer).forEach((x) => x.classList.toggle('sel', x === el)); drawEditbar();
     s.z = Math.max(...me.profile.stickers.map((q) => q.z)) + 1; el.style.zIndex = s.z;
-    const r = cover.getBoundingClientRect(); const off = { x: (e.clientX - r.left) / r.width * 100 - s.x, y: (e.clientY - r.top) / r.height * 100 - s.y };
+    const r = layer.getBoundingClientRect(); const off = { x: (e.clientX - r.left) / r.width * 100 - s.x, y: (e.clientY - r.top) / r.height * 100 - s.y };
     el.setPointerCapture(e.pointerId);
     const move = (ev) => {
       s.x = Math.min(110, Math.max(-10, (ev.clientX - r.left) / r.width * 100 - off.x));
