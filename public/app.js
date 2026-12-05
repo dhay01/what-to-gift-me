@@ -1,6 +1,7 @@
 /* what to gift me ♡ — single-page app, no build step */
-const STICKERS = ['apple', 'clover', 'sparkle', 'stamp-lily', 'stamp-oregano', 'camera', 'lily', 'flower-book', 'book-stack', 'tulips', 'cursor', 'orchid', 'photo-book', 'hand-cream', 'perfume', 'bouquet', 'lilies'];
+const STICKERS = ["apple", "clover", "sparkle", "stamp-lily", "stamp-oregano", "camera", "lily", "flower-book", "book-stack", "tulips", "cursor", "orchid", "photo-book", "hand-cream", "perfume", "bouquet", "lilies", "antler-skull", "black-star", "blossoms", "blue-blob", "blue-flower", "blue-lily", "blue-moon-seal", "blue-star-dish", "blue-star-pin", "blue-swirl-dish", "blueberries", "burgundy-bow", "canon-camera", "coffee", "compass", "crayon-heart", "cream-hibiscus", "cybershot", "dagger", "dark-flower", "dark-lily", "dice", "earphones", "fawn", "figs", "flower-vase", "geode", "gingham-bow", "gold-butterflies", "gold-hoops", "gold-ring-stack", "gold-rings", "gold-sun", "handbag", "heart-brooch", "heart-necklace", "heart-vinyl", "hydrangea", "iced-coffee", "ladybug", "ladybug-star", "lighter", "lipstick", "matcha", "moon-badge", "moon-seal", "notebook", "old-books", "paintbrushes", "painting", "pink-bow", "pink-brooch", "pink-hibiscus", "pink-sparkles", "pixel-friend", "pixel-heart", "pixel-hearts", "pomegranate", "red-cat", "red-star", "red-star-patch", "shooting-star", "silver-star", "silver-tin", "sparkles", "spiral-disc", "stamp-kitten", "stamp-venus", "star-dancers", "sun-seal", "swirl-star", "sword", "tin-star", "ufo-cat", "vogue-tulips", "yellow-sparkles"];
 const sUrl = (n) => `/stickers/${n}.png`;
+const sThumb = (n) => `/stickers/t/${n}.png`;
 const BANNER_COLORS = ['#cdd8b4', '#f2b8cb', '#f0e0a0', '#8f1f64', '#4a2e25', '#4d6a35', '#f4efe4', '#d9c6e6'];
 const NAME_COLORS = ['#8f1f64', '#4d6a35', '#4a2e25', '#c4467f', '#2f2623'];
 const FONT_LABELS = { serif: 'Aa', script: 'Aa', mono: 'Aa', type: 'Aa' };
@@ -333,7 +334,7 @@ const rid = () => Math.random().toString(16).slice(2, 14);
 
 function stickerModal() {
   modal(`<h2>stickers</h2><p style="margin-top:-8px">tap a sticker to stick it on your page, then drag it around.</p>
-    <div class="tray">${STICKERS.map((n) => `<button data-n="${n}" title="${n}"><img src="${sUrl(n)}" alt="${n}"></button>`).join('')}</div>
+    <div class="tray">${STICKERS.map((n) => `<button data-n="${n}" title="${n.replace(/-/g, ' ')}"><img src="${sThumb(n)}" alt="${n}" loading="lazy" width="60" height="60"></button>`).join('')}</div>
     <div class="foot"><button class="btn solid" id="sd">done</button></div>`, (bg, close) => {
     $('#sd', bg).onclick = close;
     $$('.tray button', bg).forEach((b) => b.onclick = async () => {
